@@ -11,7 +11,10 @@ from pathlib import Path
 from typing import Any
 
 from nz_reconciliation.inventory import DEFAULT_INVENTORY, load_inventory, select_cases
-from nz_reconciliation.mapping import annotate_inventory_case, openfisca_mapping_for_case
+from nz_reconciliation.mapping import (
+    annotate_inventory_case,
+    openfisca_mapping_for_case,
+)
 from nz_reconciliation.pic_cases import inventory_case_to_pic_case
 
 DEFAULT_RULESPEC_RESULTS = Path(
