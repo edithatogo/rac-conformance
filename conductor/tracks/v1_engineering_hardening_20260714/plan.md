@@ -176,3 +176,12 @@ The local validation command is `make check AS_OF=2026-12-17`; hosted action
 runtime qualification remains required separately. CodeQL is active again.
 This maintenance does not dispatch the protected release job or change fixture,
 scientific, signing, certification, promotion, or publication acceptance.
+
+### Concurrent Renovate maintenance — 2026-12-17
+
+Preserve #190 descendant `f37411a2214e8a0bef49751e71cd6ab31f0d67e2` in
+#187's ancestry. It enables extraction of the three external pre-commit hook
+repositories and explicitly disables both automerge mechanisms for that manager.
+An independent source/schema review found no blocking issue; the shared preset
+and all other manager policies remain intact. Exact-head local and hosted gates
+remain required after this merge.
