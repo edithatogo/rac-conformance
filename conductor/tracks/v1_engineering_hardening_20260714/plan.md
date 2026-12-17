@@ -185,3 +185,20 @@ repositories and explicitly disables both automerge mechanisms for that manager.
 An independent source/schema review found no blocking issue; the shared preset
 and all other manager policies remain intact. Exact-head local and hosted gates
 remain required after this merge.
+
+### CodeQL security maintenance — 2026-12-17
+
+- [x] Replace both CodeQL v4.37.6 references with the official v4.39.7 commit
+  `536ab0cf61cdc964bbc218ac93b5274e7c297b2c`, resolving the annotated upstream
+  tag and inspecting the init/analyze action entrypoints.
+- [ ] Obtain fresh hosted qualification of the repaired PR #187 head before
+  integration; retain #194 and #190 in its ancestry.
+
+GitHub advisory [GHSA-r4rr-x8p7-qv2x](https://github.com/github/codeql-action/security/advisories/GHSA-r4rr-x8p7-qv2x)
+lists v4.37.6 within the affected version range and v4.39.7 as patched. This
+workflow supplies no registry credentials, external-repository token, or tools
+override, so the version finding does not establish credential exposure.
+The update preserves all workflow triggers, permissions, inputs, timeouts,
+runner hardening, and release gates. Required local `make check
+AS_OF=2026-12-17` validation and hosted CodeQL/runtime qualification remain
+separate; no protected release execution or gate acceptance is implied.
