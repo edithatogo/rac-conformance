@@ -142,3 +142,21 @@ GitHub issue: [#44](https://github.com/edithatogo/rac-conformance/issues/44). De
     > non-zero, so manual dispatch cannot attest the stale candidate while
     > external, analyst, or publication gates remain open. Structural regression
     > coverage preserves the audit-before-attestation ordering.
+
+## Dependency maintenance — 2026-12-17
+
+- [x] Prepare PR #190 on the exact reviewed #194 hardening/quality tree, preserving
+  both original branch histories and the `v5.0.0` dependency-review annotation.
+- [x] Verify `github>edithatogo/renovate-config` resolves to the existing shared
+  `default.json` preset (blob `a7c1eab14ac4483a7f5ea49db63f26da16cac71e`).
+  Keep the shared source, scheduling, vulnerability alerts, major-update approval,
+  and specific no-automerge rules; do not copy or weaken the shared policy.
+- [ ] Qualify the repaired exact head with all applicable hosted checks, including
+  the required CodeQL analysis, before integration.
+
+The merge incorporates #194 commit `b86a0e695b9f03e596fd995f1b99963014b25d7d`
+without editing that branch. Local `make check AS_OF=2026-12-17` is required before
+this maintenance commit. Hosted workflow runtime qualification remains separate.
+The required CodeQL workflow was disabled for inactivity at preparation time;
+this repair does not alter workflow enablement, branch rules, certification,
+fixture promotion, signing approval, release readiness, or publication authority.
