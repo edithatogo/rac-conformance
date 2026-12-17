@@ -160,3 +160,45 @@ this maintenance commit. Hosted workflow runtime qualification remains separate.
 The required CodeQL workflow was disabled for inactivity at preparation time;
 this repair does not alter workflow enablement, branch rules, certification,
 fixture promotion, signing approval, release readiness, or publication authority.
+
+## Action runtime maintenance — 2026-12-17
+
+- [x] Prepare PR #187 on repaired #190 commit
+  `e0dde6717d13289faaa405a2cf5009280e3055fc`, retaining its shared Renovate
+  source, the `v5.0.0` dependency-review annotation, and all #194 hardening.
+- [x] Verify the seven upstream action tag/SHA pairs and read their exact action
+  entrypoints and relevant runtime contracts. Preserve job triggers, permissions,
+  matrix values, timeouts, inputs, upload paths, and protected release dispatch.
+- [ ] Qualify these action revisions with fresh Ubuntu/macOS Python 3.12/3.13
+  matrix, full-check, workflow/security, dependency review, and CodeQL results.
+
+The local validation command is `make check AS_OF=2026-12-17`; hosted action
+runtime qualification remains required separately. CodeQL is active again.
+This maintenance does not dispatch the protected release job or change fixture,
+scientific, signing, certification, promotion, or publication acceptance.
+
+### Concurrent Renovate maintenance — 2026-12-17
+
+Preserve #190 descendant `f37411a2214e8a0bef49751e71cd6ab31f0d67e2` in
+#187's ancestry. It enables extraction of the three external pre-commit hook
+repositories and explicitly disables both automerge mechanisms for that manager.
+An independent source/schema review found no blocking issue; the shared preset
+and all other manager policies remain intact. Exact-head local and hosted gates
+remain required after this merge.
+
+### CodeQL security maintenance — 2026-12-17
+
+- [x] Replace both CodeQL v4.37.6 references with the official v4.39.7 commit
+  `536ab0cf61cdc964bbc218ac93b5274e7c297b2c`, resolving the annotated upstream
+  tag and inspecting the init/analyze action entrypoints.
+- [ ] Obtain fresh hosted qualification of the repaired PR #187 head before
+  integration; retain #194 and #190 in its ancestry.
+
+GitHub advisory [GHSA-r4rr-x8p7-qv2x](https://github.com/github/codeql-action/security/advisories/GHSA-r4rr-x8p7-qv2x)
+lists v4.37.6 within the affected version range and v4.39.7 as patched. This
+workflow supplies no registry credentials, external-repository token, or tools
+override, so the version finding does not establish credential exposure.
+The update preserves all workflow triggers, permissions, inputs, timeouts,
+runner hardening, and release gates. Required local `make check
+AS_OF=2026-12-17` validation and hosted CodeQL/runtime qualification remain
+separate; no protected release execution or gate acceptance is implied.
