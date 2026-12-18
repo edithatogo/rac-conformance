@@ -202,3 +202,26 @@ The update preserves all workflow triggers, permissions, inputs, timeouts,
 runner hardening, and release gates. Required local `make check
 AS_OF=2026-12-17` validation and hosted CodeQL/runtime qualification remain
 separate; no protected release execution or gate acceptance is implied.
+
+## Native package coverage publication — 2026-12-18
+
+- [x] Preserve all native commands and both existing 80% package coverage floors;
+  export the real contract-tooling and fixture-converter measurements with exact
+  Git source/configuration binding, complete paths and partial branch evidence.
+- [x] Add failure-first source/report regressions and a single isolated OIDC
+  publisher that accepts only the verified two-file artifact and tested revision.
+  The focused suite passes 23 tests; `make check AS_OF=2026-12-18` passes all 331
+  native tests. The actual native artifact also passes the inline verifier.
+- [ ] Complete independent source review, then qualify the published candidate
+  with the existing native, platform, workflow, dependency and CodeQL checks.
+- [ ] Verify the receiving-main producer, exact processed Codecov report and
+  genuine provider-issued status before recording an accepted coverage scope.
+
+> CHECKPOINT (2026-12-18): Implementation/test tree
+> `c1c8a014d4a97761d9715a33dfc5ece55dd09795` passed the complete local gate.
+> The two measured packages contain 18 files and 1,043 executable lines;
+> 928 lines have hits, including 67 partial branch lines, with 383/458 branch
+> edges covered. Local setup failures for missing Git subtree/history objects
+> are retained separately. This evidence changes no fixture, scientific,
+> analyst, release, signing or adoption decision. See the
+> [bounded coverage record](../../../docs/CODECOV_PACKAGE_COVERAGE.md).
