@@ -3,6 +3,45 @@
   "type": "feature",
   "status": "blocked",
   "created_at": "2026-07-14T13:26:13Z",
-  "updated_at": "2026-12-17T10:13:01+10:00",
-  "description": "Harden validators, converters, release artifacts, dependency supply chain, compatibility, performance, and hostile-input behavior for v1."
+  "updated_at": "2026-12-18T20:28:19+10:00",
+  "description": "Harden validators, converters, release artifacts, dependency supply chain, compatibility, performance, and hostile-input behavior for v1.",
+  "codecov_package_coverage_20261218": {
+    "status": "source_candidate_hosted_and_receiving_qualification_pending",
+    "parent_issue": "https://github.com/edithatogo/repository-standards/issues/3",
+    "record": "../../../docs/CODECOV_PACKAGE_COVERAGE.md",
+    "observed_main": "5c9f0dce639d09c87161a0eb02a42c62e27be520",
+    "source_scopes": [
+      "contracts/tools/src/pic_contracts",
+      "converters/fixtures/src/pic_fixture_converters"
+    ],
+    "native_commands_and_80_percent_floors_preserved": true,
+    "measured_scope_excludes_other_repository_components": true,
+    "local_native": {
+      "command": "make check AS_OF=2026-12-18",
+      "result": "passed",
+      "tests": 331,
+      "focused_export_publication_tests": 23,
+      "staged_implementation_tree": "c1c8a014d4a97761d9715a33dfc5ece55dd09795",
+      "capture_source_commit": "5c9f0dce639d09c87161a0eb02a42c62e27be520",
+      "python": "3.12.16",
+      "uv": "0.11.8",
+      "coverage": "7.18.0",
+      "files": 18,
+      "executable_lines": 1043,
+      "positive_hit_lines": 928,
+      "full_hit_lines": 861,
+      "partial_lines": 67,
+      "missed_lines": 115,
+      "covered_branch_edges": 383,
+      "branch_edges": 458,
+      "canonical_xml_sha256": "e81d333450dae214458783fe6d27c3358a059150de7908d7d9d4fe4c34355cf1",
+      "actual_inline_verifier": "passed_empty_network_root",
+      "original_runtime_failures_retained": true
+    },
+    "independent_source_review": "pending",
+    "published_head_qualification": "pending",
+    "receiving_main_provider_qualification": "pending",
+    "estate_accepted_scope_count_change": 0,
+    "release_and_human_decisions_changed": false
+  }
 }
