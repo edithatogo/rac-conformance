@@ -1,0 +1,2 @@
+# Keep the native pytest-cov measurement and export analysis on the same release.
+coverage==7.18.0
