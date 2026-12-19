@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from nz_reconciliation.mapping import annotate_inventory_case, openfisca_mapping_for_case
+from nz_reconciliation.mapping import (
+    annotate_inventory_case,
+    openfisca_mapping_for_case,
+)
 from nz_reconciliation.pic_cases import inventory_case_to_pic_case
 
 
