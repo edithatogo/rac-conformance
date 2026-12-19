@@ -1,12 +1,12 @@
 from __future__ import annotations
 
+import sys
+from collections.abc import Mapping
 from datetime import date
 from pathlib import Path
-import sys
-from typing import Any, Mapping
+from typing import Any
 
 from jsonschema import FormatChecker, validate
-
 
 DOCASSEMBLE_REQUEST_SCHEMA: dict[str, Any] = {
     "type": "object",
