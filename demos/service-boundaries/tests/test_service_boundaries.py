@@ -2,8 +2,9 @@ import json
 from pathlib import Path
 
 import pytest
-from jsonschema import validate
-
+from jsonschema import ValidationError, validate
+from service_boundary_demos.civiform_runner import load_request as load_civiform_request
+from service_boundary_demos.civiform_runner import run_civiform_demo
 from service_boundary_demos.core import (
     CIVIFORM_REQUEST_SCHEMA,
     CIVIFORM_RESPONSE_SCHEMA,
@@ -14,10 +15,7 @@ from service_boundary_demos.core import (
     validate_civiform_request,
     validate_docassemble_request,
 )
-from service_boundary_demos.civiform_runner import load_request as load_civiform_request
-from service_boundary_demos.civiform_runner import run_civiform_demo
 from service_boundary_demos.docassemble_runner import load_request, run_docassemble_demo
-
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "examples"
@@ -83,10 +81,10 @@ def test_examples_validate_and_render(
 
 
 def test_invalid_requests_are_rejected():
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         validate_docassemble_request({})
 
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         validate_civiform_request({"program": "oia-deadline-demo"})
 
 
@@ -109,5 +107,5 @@ def test_civiform_runner_uses_committed_request_example():
 
 
 def test_civiform_runner_rejects_invalid_request():
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         run_civiform_demo({"program": "oia-deadline-demo"})

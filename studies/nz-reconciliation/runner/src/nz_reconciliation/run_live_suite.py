@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
-from decimal import Decimal
+import logging
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from nz_reconciliation.comparison import compare_pair, write_jsonl
@@ -12,6 +13,7 @@ from nz_reconciliation.openfisca_live import run_openfisca_live_suite
 from nz_reconciliation.rulespec_runner import run_rulespec_suite
 
 DEFAULT_RESULTS = Path("studies/nz-reconciliation/results")
+LOGGER = logging.getLogger(__name__)
 
 
 def _primary_money(outputs: dict) -> Decimal | None:
@@ -19,8 +21,8 @@ def _primary_money(outputs: dict) -> Decimal | None:
         if isinstance(payload, dict) and payload.get("value") is not None:
             try:
                 return Decimal(str(payload["value"]))
-            except Exception:  # noqa: BLE001
-                continue
+            except InvalidOperation:
+                LOGGER.debug("Skipping a non-numeric money value", exc_info=True)
     return None
 
 
@@ -128,11 +130,15 @@ def build_report(
             "",
             "## Engines",
             "",
-            "- RuleSpec: companion-test oracles (KiwiSaver compile fixed in local checkout; "
-            "upstream PR https://github.com/TheAxiomFoundation/rulespec-nz/pull/80).",
-            "- OpenFisca Aotearoa: live sim on PR branch "
-            "https://github.com/BetterRules/openfisca-aotearoa/pull/200 "
-            "(Python 3.11 + openfisca-core 41.x).",
+            (
+                "- RuleSpec: companion-test oracles (KiwiSaver compile fixed in local checkout; "
+                "upstream PR https://github.com/TheAxiomFoundation/rulespec-nz/pull/80)."
+            ),
+            (
+                "- OpenFisca Aotearoa: live sim on PR branch "
+                "https://github.com/BetterRules/openfisca-aotearoa/pull/200 "
+                "(Python 3.11 + openfisca-core 41.x)."
+            ),
             "",
             "## Evidence",
             "",
