@@ -74,13 +74,19 @@ def build_divergence_report(
             "",
             "## Case rollup",
             "",
-            f"- RuleSpec oracle rows: {len(rulespec_rows)} "
-            f"(ok={sum(1 for r in rulespec_rows if r.get('status')=='ok')}, "
-            f"compile_blocked={sum(1 for r in rulespec_rows if r.get('status')=='compile_blocked')})",
-            f"- OpenFisca gap rows: {len(openfisca_rows)} "
-            f"(engine_gap={sum(1 for r in openfisca_rows if r.get('status')=='engine_gap')})",
-            f"- Comparison agreements (numeric): "
-            f"{sum(1 for c in comparison_rows if c.get('agreement'))} / {len(comparison_rows)}",
+            (
+                f"- RuleSpec oracle rows: {len(rulespec_rows)} "
+                f"(ok={sum(1 for r in rulespec_rows if r.get('status')=='ok')}, "
+                f"compile_blocked={sum(1 for r in rulespec_rows if r.get('status')=='compile_blocked')})"
+            ),
+            (
+                f"- OpenFisca gap rows: {len(openfisca_rows)} "
+                f"(engine_gap={sum(1 for r in openfisca_rows if r.get('status')=='engine_gap')})"
+            ),
+            (
+                f"- Comparison agreements (numeric): "
+                f"{sum(1 for c in comparison_rows if c.get('agreement'))} / {len(comparison_rows)}"
+            ),
             "",
             "Numeric agreements are expected to be **zero** while OpenFisca outputs remain empty gaps.",
             "",
