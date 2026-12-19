@@ -19,7 +19,7 @@ DEFAULT_OUTPUT = Path(
 )
 
 
-def _money_string(value: float | int | Decimal) -> str:
+def _money_string(value: float | Decimal) -> str:
     number = Decimal(str(value))
     text = format(number, "f")
     if "." in text:
@@ -29,7 +29,7 @@ def _money_string(value: float | int | Decimal) -> str:
 
 def _taxable_income(case: dict[str, Any]) -> Decimal | None:
     for key, raw in (case.get("inputs") or {}).items():
-        if key.endswith("taxable_income") or key.endswith("#input.taxable_income"):
+        if key.endswith(("taxable_income", "#input.taxable_income")):
             try:
                 return Decimal(str(raw))
             except (InvalidOperation, ValueError):
