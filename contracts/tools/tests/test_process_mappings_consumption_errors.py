@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+
 import pytest
 
 from pic_contracts.process_mappings_consumption import validate_consumption
@@ -115,7 +116,11 @@ def test_source_manifest_contract_not_object(tmp_path: Path, base_manifest: dict
     assert "profile source manifest contract must be an object" in errors
 
 def test_source_manifest_contract_mismatch(tmp_path: Path, base_manifest: dict) -> None:
-    source_manifest = {"contract": {"conformsTo": "invalid", "commit": "invalid"}, "promotionBoundary": "boundary", "sources": []}
+    source_manifest = {
+        "contract": {"conformsTo": "invalid", "commit": "invalid"},
+        "promotionBoundary": "boundary",
+        "sources": [],
+    }
     source_manifest_path = tmp_path / "source_manifest.json"
     source_manifest_path.write_text(json.dumps(source_manifest), encoding="utf-8")
     base_manifest["profileSourceManifest"] = "source_manifest.json"
@@ -134,7 +139,11 @@ def test_source_manifest_no_promotion_boundary(tmp_path: Path, base_manifest: di
     assert "profile source manifest must declare a promotion boundary" in errors
 
 def test_source_manifest_source_not_agent_proposed(tmp_path: Path, base_manifest: dict) -> None:
-    source_manifest = {"contract": base_manifest["contract"].copy(), "promotionBoundary": "boundary", "sources": [{"reviewerState": "invalid"}]}
+    source_manifest = {
+        "contract": base_manifest["contract"].copy(),
+        "promotionBoundary": "boundary",
+        "sources": [{"reviewerState": "invalid"}],
+    }
     source_manifest_path = tmp_path / "source_manifest.json"
     source_manifest_path.write_text(json.dumps(source_manifest), encoding="utf-8")
     base_manifest["profileSourceManifest"] = "source_manifest.json"
