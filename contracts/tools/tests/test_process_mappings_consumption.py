@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from pic_contracts.process_mappings_consumption import _rooted, validate_consumption
+from pic_contracts.process_mappings_consumption import _load_object, validate_consumption
 
 ROOT = Path(__file__).parents[3]
 MANIFEST = ROOT / "subrepos" / "process-mappings" / "contracts" / "consumption.json"
@@ -90,3 +91,31 @@ def test_rooted_file_not_found(tmp_path: Path) -> None:
     result = _rooted(tmp_path, "does_not_exist.txt", errors, "test_label")
     assert result is None
     assert errors == ["test_label not found: does_not_exist.txt"]
+
+def test_load_object_valid_json(tmp_path: Path) -> None:
+    manifest_path = tmp_path / "valid.json"
+    manifest_path.write_text('{"key": "value"}', encoding="utf-8")
+
+    document = _load_object(manifest_path)
+
+    assert document == {"key": "value"}
+
+def test_load_object_file_not_found(tmp_path: Path) -> None:
+    manifest_path = tmp_path / "missing.json"
+
+    with pytest.raises(ValueError, match=f"manifest not found: {manifest_path}"):
+        _load_object(manifest_path)
+
+def test_load_object_invalid_json(tmp_path: Path) -> None:
+    manifest_path = tmp_path / "invalid.json"
+    manifest_path.write_text('{invalid_json', encoding="utf-8")
+
+    with pytest.raises(ValueError, match=f"invalid JSON in {manifest_path}"):
+        _load_object(manifest_path)
+
+def test_load_object_not_a_dict(tmp_path: Path) -> None:
+    manifest_path = tmp_path / "not_dict.json"
+    manifest_path.write_text('["list", "not", "dict"]', encoding="utf-8")
+
+    with pytest.raises(ValueError, match=f"manifest must be a JSON object: {manifest_path}"):
+        _load_object(manifest_path)
