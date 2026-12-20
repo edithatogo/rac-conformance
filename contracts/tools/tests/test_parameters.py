@@ -1,5 +1,6 @@
-import pytest
 from datetime import date
+
+import pytest
 
 from pic_contracts.parameters import _parse_date
 
