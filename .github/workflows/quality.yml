@@ -224,23 +224,3 @@ jobs:
           Path(os.environ["COVERAGE_NETWORK_DIR"]).mkdir()
           print(json.dumps({"source_commit": receipt["source_commit"], "totals": counts}))
           PY
-      - name: Publish exact source coverage through OIDC
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-        with:
-          use_oidc: true
-          version: v11.3.2
-          files: ${{ env.COVERAGE_ARTIFACT_DIR }}/coverage.xml
-          working-directory: ${{ env.COVERAGE_NETWORK_DIR }}
-          root_dir: ${{ env.COVERAGE_NETWORK_DIR }}
-          disable_search: true
-          disable_file_fixes: true
-          plugins: noop
-          disable_telem: true
-          disable_safe_directory: true
-          cleanup: true
-          fail_ci_if_error: true
-          flags: python-contracts-converters
-          override_commit: ${{ needs.full-check.outputs.source-sha }}
-          override_branch: ${{ github.head_ref || github.ref_name }}
-          override_pr: ${{ github.event.pull_request.number || '' }}
-          slug: ${{ github.repository }}
