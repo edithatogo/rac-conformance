@@ -1,5 +1,6 @@
 from pic_contracts.traces import _step_sources
 
+
 def test_step_sources_empty_trace():
     assert _step_sources({}) == []
     assert _step_sources({"steps": []}) == []
