@@ -42,7 +42,7 @@ class AxiomHarnessRunner:
         try:
             response = active_executor(request)
             axiom = self.adapter.normalize_response(response)
-        except Exception as exc:
+        except (OSError, RuntimeError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as exc:
             LOGGER.exception("Axiom adapter execution failed")
             return {
                 "caseId": pic_case["caseId"],
