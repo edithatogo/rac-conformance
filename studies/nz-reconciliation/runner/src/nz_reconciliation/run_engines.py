@@ -123,20 +123,20 @@ def _import_axiom():
 def _resolve_durable_outputs(
     outputs: dict[str, Any], case: dict[str, Any]
 ) -> dict[str, Any]:
-    from nz_reconciliation.pic_cases import _short_id
-
-    durable_outputs: dict[str, Any] = {}
     expected_rulespec = case.get("expectedRulespec") or {}
+    reverse_expected: dict[str, str] = {}
+    if expected_rulespec:
+        from nz_reconciliation.pic_cases import _short_id
 
-    for pic_id, payload in outputs.items():
-        # Reverse through expected map when possible.
-        durable_id = None
-        for rulespec_id in expected_rulespec:
-            if _short_id(rulespec_id, kind="output") == pic_id:
-                durable_id = rulespec_id
-                break
-        durable_outputs[durable_id or pic_id] = payload
-    return durable_outputs
+        reverse_expected = {
+            _short_id(rulespec_id, kind="output"): rulespec_id
+            for rulespec_id in expected_rulespec
+        }
+
+    return {
+        (reverse_expected.get(pic_id) or pic_id): payload
+        for pic_id, payload in outputs.items()
+    }
 
 
 def _run_single_rulespec_case(

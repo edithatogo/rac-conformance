@@ -36,13 +36,22 @@ class AxiomHarnessRunner:
     ) -> dict[str, Any]:
         active_executor = executor or self.executor
         if active_executor is None:
-            raise ValueError("AxiomHarnessRunner requires an executor for this prototype")
+            raise ValueError(
+                "AxiomHarnessRunner requires an executor for this prototype"
+            )
 
         request = self.adapter.build_compiled_request(pic_case)
         try:
             response = active_executor(request)
             axiom = self.adapter.normalize_response(response)
-        except Exception as exc:
+        except (
+            OSError,
+            RuntimeError,
+            ValueError,
+            TypeError,
+            KeyError,
+            subprocess.SubprocessError,
+        ) as exc:
             LOGGER.exception("Axiom adapter execution failed")
             return {
                 "caseId": pic_case["caseId"],
@@ -74,7 +83,10 @@ class AxiomHarnessRunner:
         *,
         executor: ExecutionCallback | None = None,
     ) -> list[dict[str, Any]]:
-        return [self.run_case(case, executor=executor) for case in fixture_document.get("cases", [])]
+        return [
+            self.run_case(case, executor=executor)
+            for case in fixture_document.get("cases", [])
+        ]
 
     def run_fixtures_file(
         self,
@@ -158,4 +170,6 @@ class AxiomRuleSpecExecutor:
             timeout=600,
         )
         if process.returncode != 0:
-            raise RuntimeError(process.stderr.strip() or "axiom-rules-engine compile failed")
+            raise RuntimeError(
+                process.stderr.strip() or "axiom-rules-engine compile failed"
+            )
