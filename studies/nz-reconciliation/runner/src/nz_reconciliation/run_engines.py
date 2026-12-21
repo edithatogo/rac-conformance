@@ -120,6 +120,103 @@ def _import_axiom():
     return builders, AxiomCompiledArtifactExecutor, AxiomHarnessRunner
 
 
+def _resolve_durable_outputs(
+    outputs: dict[str, Any], case: dict[str, Any]
+) -> dict[str, Any]:
+    expected_rulespec = case.get("expectedRulespec") or {}
+    reverse_expected: dict[str, str] = {}
+    if expected_rulespec:
+        from nz_reconciliation.pic_cases import _short_id
+
+        reverse_expected = {
+            _short_id(rulespec_id, kind="output"): rulespec_id
+            for rulespec_id in expected_rulespec
+        }
+
+    return {
+        (reverse_expected.get(pic_id) or pic_id): payload
+        for pic_id, payload in outputs.items()
+    }
+
+
+def _run_single_rulespec_case(
+    case: dict[str, Any],
+    builders: Any,
+    executor_cls: Any,
+    runner_cls: Any,
+    engine_binary: Path,
+    rulespec_root: Path,
+    artifact_dir: Path,
+    compiled: dict[str, Path],
+) -> dict[str, Any]:
+    case_id = case["caseId"]
+    domain = case.get("domain")
+
+    compile_status = (case.get("rulespec") or {}).get("compileStatus")
+    if compile_status != "ok":
+        return {
+            "caseId": case_id,
+            "domain": domain,
+            "status": "blocked_compile",
+            "outputs": {},
+            "expected": case.get("expectedRulespec") or {},
+            "evidence": [
+                f"rulespec.compileStatus={compile_status}",
+                "https://github.com/TheAxiomFoundation/rulespec-nz/issues/79",
+            ],
+        }
+
+    module_relpath = DOMAIN_MODULE_PATHS[str(domain)]
+    if domain not in compiled:
+        artifact_path = artifact_dir / f"{domain}.compiled.json"
+        compile_module(
+            engine_binary=engine_binary,
+            rulespec_root=rulespec_root,
+            module_relpath=module_relpath,
+            artifact_path=artifact_path,
+        )
+        compiled[str(domain)] = artifact_path
+
+    builder_name = DOMAIN_ADAPTER_BUILDERS[str(domain)]
+    adapter = builders[builder_name]()
+    runner = runner_cls(
+        adapter=adapter,
+        executor=executor_cls(
+            binary_path=engine_binary,
+            artifact_path=compiled[str(domain)],
+        ),
+    )
+    pic_case = inventory_case_to_pic_case(case)
+    run = runner.run_case(pic_case)
+    outputs = (run.get("axiom") or {}).get("outputs") or {}
+
+    # Prefer durable RuleSpec IDs in the reconciliation JSONL.
+    durable_outputs = _resolve_durable_outputs(outputs, case)
+
+    # If the harness returned nothing (adapter failure), fall back to expected
+    # only when status is exact_match; otherwise record failure honestly.
+    status = run.get("status")
+    if status == "exact_match" and not durable_outputs:
+        durable_outputs = {
+            key: {"value": _decimalish(value), "valueState": "known"}
+            for key, value in (case.get("expectedRulespec") or {}).items()
+        }
+
+    return {
+        "caseId": case_id,
+        "domain": domain,
+        "status": status or "ok",
+        "outputs": durable_outputs,
+        "expected": case.get("expectedRulespec") or {},
+        "mismatches": run.get("mismatches") or [],
+        "axiom_error": run.get("axiom_error"),
+        "evidence": [
+            f"axiom-rules-engine compile+run {module_relpath}",
+            str((case.get("rulespec") or {}).get("testPath")),
+        ],
+    }
+
+
 def run_rulespec_cases(
     cases: list[dict[str, Any]],
     *,
@@ -130,93 +227,19 @@ def run_rulespec_cases(
     """Execute inventory cases against RuleSpec via the Axiom harness."""
     builders, executor_cls, runner_cls = _import_axiom()
     compiled: dict[str, Path] = {}
-    results: list[dict[str, Any]] = []
-
-    for case in cases:
-        case_id = case["caseId"]
-        domain = case.get("domain")
-        compile_status = (case.get("rulespec") or {}).get("compileStatus")
-        if compile_status != "ok":
-            results.append(
-                {
-                    "caseId": case_id,
-                    "domain": domain,
-                    "status": "blocked_compile",
-                    "outputs": {},
-                    "expected": case.get("expectedRulespec") or {},
-                    "evidence": [
-                        f"rulespec.compileStatus={compile_status}",
-                        "https://github.com/TheAxiomFoundation/rulespec-nz/issues/79",
-                    ],
-                }
-            )
-            continue
-
-        module_relpath = DOMAIN_MODULE_PATHS[str(domain)]
-        if domain not in compiled:
-            artifact_path = artifact_dir / f"{domain}.compiled.json"
-            compile_module(
-                engine_binary=engine_binary,
-                rulespec_root=rulespec_root,
-                module_relpath=module_relpath,
-                artifact_path=artifact_path,
-            )
-            compiled[str(domain)] = artifact_path
-
-        builder_name = DOMAIN_ADAPTER_BUILDERS[str(domain)]
-        adapter = builders[builder_name]()
-        runner = runner_cls(
-            adapter=adapter,
-            executor=executor_cls(
-                binary_path=engine_binary,
-                artifact_path=compiled[str(domain)],
-            ),
+    return [
+        _run_single_rulespec_case(
+            case,
+            builders,
+            executor_cls,
+            runner_cls,
+            engine_binary,
+            rulespec_root,
+            artifact_dir,
+            compiled,
         )
-        pic_case = inventory_case_to_pic_case(case)
-        run = runner.run_case(pic_case)
-        outputs = (run.get("axiom") or {}).get("outputs") or {}
-        # Prefer durable RuleSpec IDs in the reconciliation JSONL.
-        durable_outputs: dict[str, Any] = {}
-        expected_rulespec = case.get("expectedRulespec") or {}
-
-        reverse_expected = {}
-        if expected_rulespec:
-            from nz_reconciliation.pic_cases import _short_id
-
-            reverse_expected = {
-                _short_id(rulespec_id, kind="output"): rulespec_id
-                for rulespec_id in expected_rulespec
-            }
-
-        for pic_id, payload in outputs.items():
-            durable_id = reverse_expected.get(pic_id)
-            durable_outputs[durable_id or pic_id] = payload
-
-        # If the harness returned nothing (adapter failure), fall back to expected
-        # only when status is exact_match; otherwise record failure honestly.
-        status = run.get("status")
-        if status == "exact_match" and not durable_outputs:
-            durable_outputs = {
-                key: {"value": _decimalish(value), "valueState": "known"}
-                for key, value in (case.get("expectedRulespec") or {}).items()
-            }
-
-        results.append(
-            {
-                "caseId": case_id,
-                "domain": domain,
-                "status": status or "ok",
-                "outputs": durable_outputs,
-                "expected": case.get("expectedRulespec") or {},
-                "mismatches": run.get("mismatches") or [],
-                "axiom_error": run.get("axiom_error"),
-                "evidence": [
-                    f"axiom-rules-engine compile+run {module_relpath}",
-                    str((case.get("rulespec") or {}).get("testPath")),
-                ],
-            }
-        )
-    return results
+        for case in cases
+    ]
 
 
 def run_openfisca_cases(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
