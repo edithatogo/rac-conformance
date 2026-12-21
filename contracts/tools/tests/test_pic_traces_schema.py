@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from pic_contracts.schema_utils import CONTRACTS_ROOT, load_json, validator_for
+from pic_contracts.traces import _step_sources
 
 BASE = CONTRACTS_ROOT / "pic-traces" / "0.1.0" / "examples"
 
