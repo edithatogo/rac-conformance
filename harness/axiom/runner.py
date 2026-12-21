@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import subprocess
 import tempfile
 from collections.abc import Callable
@@ -11,8 +12,8 @@ from typing import Any
 
 from axiom.adapter import AxiomRuleSpecAdapter
 
-
 ExecutionCallback = Callable[[dict[str, Any]], dict[str, Any]]
+LOGGER = logging.getLogger(__name__)
 
 
 class AxiomHarnessRunner:
@@ -41,7 +42,8 @@ class AxiomHarnessRunner:
         try:
             response = active_executor(request)
             axiom = self.adapter.normalize_response(response)
-        except Exception as exc:
+        except (OSError, RuntimeError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as exc:
+            LOGGER.exception("Axiom adapter execution failed")
             return {
                 "caseId": pic_case["caseId"],
                 "status": "adapter_failure",
