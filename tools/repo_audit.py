@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import re
 import sys
-import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,7 +48,11 @@ def markdown_links(text: str) -> list[str]:
 
 def audit_manuscript(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
-    errors = [f"{path}: missing {section}" for section in REQUIRED_SECTIONS if section not in text]
+    errors = [
+        f"{path}: missing {section}"
+        for section in REQUIRED_SECTIONS
+        if section not in text
+    ]
     for pattern, reason in FORBIDDEN_PATTERNS.items():
         if re.search(pattern, text, flags=re.IGNORECASE):
             errors.append(f"{path}: {reason}: /{pattern}/")
@@ -66,15 +70,29 @@ def audit_repository(root: Path = ROOT) -> list[str]:
     required = (
         root / ".github/PULL_REQUEST_TEMPLATE.md",
         root / ".github/CODEOWNERS",
-        root / ".github/dependabot.yml",
+        root / "renovate.json",
         root / "SECURITY.md",
     )
-    errors.extend(f"missing required governance file: {path}" for path in required if not path.exists())
+    errors.extend(
+        f"missing required governance file: {path}"
+        for path in required
+        if not path.exists()
+    )
     for path in MANUSCRIPTS:
         errors.extend(audit_manuscript(path))
-    excluded = {".git", ".venv", ".external-repos", "__pycache__", ".pytest_cache", "conversation", "source_material"}
+    excluded = {
+        ".git",
+        ".venv",
+        ".external-repos",
+        "__pycache__",
+        ".pytest_cache",
+        "conversation",
+        "source_material",
+    }
     for root_dir, directories, filenames in os.walk(root):
-        directories[:] = [directory for directory in directories if directory not in excluded]
+        directories[:] = [
+            directory for directory in directories if directory not in excluded
+        ]
         for filename in filenames:
             path = Path(root_dir) / filename
             relative = path.relative_to(root)
@@ -82,7 +100,10 @@ def audit_repository(root: Path = ROOT) -> list[str]:
                 text = path.read_text(encoding="utf-8")
             except UnicodeDecodeError:
                 continue
-            if LEGACY_REPOSITORY in text and relative not in INTENTIONAL_LEGACY_REFERENCE_PATHS:
+            if (
+                LEGACY_REPOSITORY in text
+                and relative not in INTENTIONAL_LEGACY_REFERENCE_PATHS
+            ):
                 errors.append(f"{relative}: unexpected legacy repository URL")
     citation_path = root / "CITATION.cff"
     if citation_path.exists():
