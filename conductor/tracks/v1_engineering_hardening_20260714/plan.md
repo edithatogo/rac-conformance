@@ -142,3 +142,86 @@ GitHub issue: [#44](https://github.com/edithatogo/rac-conformance/issues/44). De
     > non-zero, so manual dispatch cannot attest the stale candidate while
     > external, analyst, or publication gates remain open. Structural regression
     > coverage preserves the audit-before-attestation ordering.
+
+## Dependency maintenance — 2026-12-17
+
+- [x] Prepare PR #190 on the exact reviewed #194 hardening/quality tree, preserving
+  both original branch histories and the `v5.0.0` dependency-review annotation.
+- [x] Verify `github>edithatogo/renovate-config` resolves to the existing shared
+  `default.json` preset (blob `a7c1eab14ac4483a7f5ea49db63f26da16cac71e`).
+  Keep the shared source, scheduling, vulnerability alerts, major-update approval,
+  and specific no-automerge rules; do not copy or weaken the shared policy.
+- [ ] Qualify the repaired exact head with all applicable hosted checks, including
+  the required CodeQL analysis, before integration.
+
+The merge incorporates #194 commit `b86a0e695b9f03e596fd995f1b99963014b25d7d`
+without editing that branch. Local `make check AS_OF=2026-12-17` is required before
+this maintenance commit. Hosted workflow runtime qualification remains separate.
+The required CodeQL workflow was disabled for inactivity at preparation time;
+this repair does not alter workflow enablement, branch rules, certification,
+fixture promotion, signing approval, release readiness, or publication authority.
+
+## Action runtime maintenance — 2026-12-17
+
+- [x] Prepare PR #187 on repaired #190 commit
+  `e0dde6717d13289faaa405a2cf5009280e3055fc`, retaining its shared Renovate
+  source, the `v5.0.0` dependency-review annotation, and all #194 hardening.
+- [x] Verify the seven upstream action tag/SHA pairs and read their exact action
+  entrypoints and relevant runtime contracts. Preserve job triggers, permissions,
+  matrix values, timeouts, inputs, upload paths, and protected release dispatch.
+- [ ] Qualify these action revisions with fresh Ubuntu/macOS Python 3.12/3.13
+  matrix, full-check, workflow/security, dependency review, and CodeQL results.
+
+The local validation command is `make check AS_OF=2026-12-17`; hosted action
+runtime qualification remains required separately. CodeQL is active again.
+This maintenance does not dispatch the protected release job or change fixture,
+scientific, signing, certification, promotion, or publication acceptance.
+
+### Concurrent Renovate maintenance — 2026-12-17
+
+Preserve #190 descendant `f37411a2214e8a0bef49751e71cd6ab31f0d67e2` in
+#187's ancestry. It enables extraction of the three external pre-commit hook
+repositories and explicitly disables both automerge mechanisms for that manager.
+An independent source/schema review found no blocking issue; the shared preset
+and all other manager policies remain intact. Exact-head local and hosted gates
+remain required after this merge.
+
+### CodeQL security maintenance — 2026-12-17
+
+- [x] Replace both CodeQL v4.37.6 references with the official v4.39.7 commit
+  `536ab0cf61cdc964bbc218ac93b5274e7c297b2c`, resolving the annotated upstream
+  tag and inspecting the init/analyze action entrypoints.
+- [ ] Obtain fresh hosted qualification of the repaired PR #187 head before
+  integration; retain #194 and #190 in its ancestry.
+
+GitHub advisory [GHSA-r4rr-x8p7-qv2x](https://github.com/github/codeql-action/security/advisories/GHSA-r4rr-x8p7-qv2x)
+lists v4.37.6 within the affected version range and v4.39.7 as patched. This
+workflow supplies no registry credentials, external-repository token, or tools
+override, so the version finding does not establish credential exposure.
+The update preserves all workflow triggers, permissions, inputs, timeouts,
+runner hardening, and release gates. Required local `make check
+AS_OF=2026-12-17` validation and hosted CodeQL/runtime qualification remain
+separate; no protected release execution or gate acceptance is implied.
+
+## Native package coverage publication — 2026-12-18
+
+- [x] Preserve all native commands and both existing 80% package coverage floors;
+  export the real contract-tooling and fixture-converter measurements with exact
+  Git source/configuration binding, complete paths and partial branch evidence.
+- [x] Add failure-first source/report regressions and a single isolated OIDC
+  publisher that accepts only the verified two-file artifact and tested revision.
+  The focused suite passes 23 tests; `make check AS_OF=2026-12-18` passes all 331
+  native tests. The actual native artifact also passes the inline verifier.
+- [ ] Complete independent source review, then qualify the published candidate
+  with the existing native, platform, workflow, dependency and CodeQL checks.
+- [ ] Verify the receiving-main producer, exact processed Codecov report and
+  genuine provider-issued status before recording an accepted coverage scope.
+
+> CHECKPOINT (2026-12-18): Implementation/test tree
+> `c1c8a014d4a97761d9715a33dfc5ece55dd09795` passed the complete local gate.
+> The two measured packages contain 18 files and 1,043 executable lines;
+> 928 lines have hits, including 67 partial branch lines, with 383/458 branch
+> edges covered. Local setup failures for missing Git subtree/history objects
+> are retained separately. This evidence changes no fixture, scientific,
+> analyst, release, signing or adoption decision. See the
+> [bounded coverage record](../../../docs/CODECOV_PACKAGE_COVERAGE.md).
