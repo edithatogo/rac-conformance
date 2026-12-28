@@ -237,3 +237,17 @@ separate; no protected release execution or gate acceptance is implied.
 > passed all 787 tests in `make check` with 91.35% and 94.13% coverage.
 > Contracts CI now calls the same test target. This verifies the local path
 > only. Hosted checks, provider acceptance and v1 remain separate.
+
+## Owner-requested maintenance — 2026-12-28
+
+- [x] Check that the public default branch and owner are required, the
+  tools and workflow share a reviewed commit, and both publishing choices
+  are opt-in. Run the audit and full repository gate.
+- [ ] Verify hosted checks and the receiving dry run without publishing.
+
+> CHECKPOINT (2026-12-28): The new test failed with the workflow absent.
+> The repository audit, six audit tests, actionlint and all 788 local tests
+> passed. Use public or synthetic prompts only. Preview first. A separate
+> run with `dry_run` off and `allow_write_branch` on can create a new
+> proposal. Review its actual diff. No runtime policy decision, analyst
+> approval, fixture promotion, external submission or release is delegated.
