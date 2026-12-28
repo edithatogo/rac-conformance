@@ -237,3 +237,26 @@ separate; no protected release execution or gate acceptance is implied.
 > passed all 787 tests in `make check` with 91.35% and 94.13% coverage.
 > Contracts CI now calls the same test target. This verifies the local path
 > only. Hosted checks, provider acceptance and v1 remain separate.
+
+## Owner-requested maintenance — 2026-12-28
+
+- [x] Check that the public default branch and owner are required, the
+  tools and workflow share a reviewed commit, and both publishing choices
+  are opt-in. Run the audit and full repository gate.
+- [x] Use a pinned actionlint release that recognises the cache limit
+  on workflow calls. Keep ShellCheck and Pyflakes. Limit the observer
+  to read-only cache access too.
+- [ ] Verify hosted checks and the receiving dry run without publishing.
+
+> CHECKPOINT (2026-12-28): The new test failed with the workflow absent.
+> The repository audit, six audit tests, actionlint and all 788 local tests
+> passed. Use public or synthetic prompts only. Preview first. A separate
+> run with `dry_run` off and `allow_write_branch` on can create a new
+> proposal. Review its actual diff. No runtime policy decision, analyst
+> approval, fixture promotion, external submission or release is delegated.
+
+> CHECKPOINT (2026-12-28): Hosted actionlint 1.7.12 rejected the
+> caller's cache limit. The same linter distribution used by fyi-archive
+> (1.17.1) accepts it and flagged the observer's missing limit. The
+> full workflow directory now passes with both script checkers enabled.
+> Wait for the new hosted results before the receiving dry run.

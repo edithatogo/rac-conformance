@@ -51,3 +51,37 @@ def test_paper_summary_is_deterministic(tmp_path: Path) -> None:
     rendered = summary(source, "Example")
     assert "| Cases | 2 |" in rendered
     assert "| `engine_gap` | 1 |" in rendered
+
+
+def test_maintenance_proposes_only_on_an_explicit_owner_request() -> None:
+    caller = Path(".github/workflows/local-agent-maintenance.yml")
+    workflow = yaml.load(caller.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+    assert set(workflow["on"]) == {"workflow_dispatch"}
+    inputs = workflow["on"]["workflow_dispatch"]["inputs"]
+    assert inputs["dry_run"]["default"] == "true"
+    assert inputs["allow_write_branch"]["default"] == "false"
+    assert workflow["permissions"] == {}
+    assert set(workflow["jobs"]) == {"maintain"}
+    job = workflow["jobs"]["maintain"]
+    assert job["if"] == (
+        "github.event.repository.private == false && "
+        "github.repository_owner_id == '15080672' && "
+        "github.actor_id == github.repository_owner_id && "
+        "github.triggering_actor == github.repository_owner && "
+        "github.ref == format('refs/heads/{0}', github.event.repository.default_branch)"
+    )
+    pin = "06cbb4d763719f0ef00ea22b519c9f496482b8de"
+    assert job["uses"] == (
+        f"edithatogo/repository-standards/.github/workflows/local-agent-maintenance.yml@{pin}"
+    )
+    assert "secrets" not in job
+    assert job["permissions"] == {
+        "contents": "write",
+        "issues": "read",
+        "pull-requests": "read",
+    }
+    options = job["with"]
+    assert options["standards_ref"] == pin
+    assert options["dry_run"] == "${{ inputs.dry_run != false }}"
+    assert options["allow_write_branch"] == "${{ inputs.allow_write_branch == true }}"
+    assert "allow_write_pr" not in options
