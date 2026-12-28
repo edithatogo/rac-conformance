@@ -225,3 +225,15 @@ separate; no protected release execution or gate acceptance is implied.
 > are retained separately. This evidence changes no fixture, scientific,
 > analyst, release, signing or adoption decision. See the
 > [bounded coverage record](../../../docs/CODECOV_PACKAGE_COVERAGE.md).
+
+## Match coverage measurement to the verifier — 2026-12-28
+
+- [x] Exercise the contract and converter measurements with the same coverage
+  version required by the existing offline verifier. Preserve both 80% floors.
+
+> CHECKPOINT (2026-12-28): On Python 3.15.3 with uv 0.11.8, the unpinned
+> test command resolved coverage 7.18.1. The inline verifier correctly
+> rejected its receipt. Pinning measurement to 7.18.0 in both Make targets
+> passed all 787 tests in `make check` with 91.35% and 94.13% coverage.
+> Contracts CI now calls the same test target. This verifies the local path
+> only. Hosted checks, provider acceptance and v1 remain separate.

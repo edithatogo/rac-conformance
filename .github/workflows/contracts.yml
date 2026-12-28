@@ -43,7 +43,7 @@ jobs:
         run: cd contracts/tools && uv run --with ruff ruff check .
 
       - name: Pytest with coverage
-        run: cd contracts/tools && uv run --with pytest --with pytest-cov pytest --cov=pic_contracts --cov-report=term-missing
+        run: make test
 
       - name: Validate example corpora
         run: cd contracts/tools && uv run python -m pic_contracts.validate_examples ../../contracts
